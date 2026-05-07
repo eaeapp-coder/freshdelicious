@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+    
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    
+    function isAdmin() { return isSignedIn(); }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'description', 'price', 'imageUrl', 'isActive', 'createdAt', 'updatedAt']) &&
+             data.keys().size() == 7 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.price is number && data.price >= 0 &&
+             data.imageUrl is string && data.imageUrl.size() <= 500 &&
+             data.isActive is bool &&
+             data.createdAt is number &&
+             data.updatedAt is number;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow list: if true;
+      
+      allow create: if isAdmin() &&
+                    isValidId(productId) &&
+                    isValidProduct(incoming());
+      
+      allow update: if isAdmin() &&
+                    isValidId(productId) &&
+                    isValidProduct(incoming()) &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'price', 'imageUrl', 'isActive', 'updatedAt']);
+                    
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['whatsappNumber', 'doorDashUrl', 'uberEatsUrl', 'openingHours', 'updatedAt']) &&
+             data.keys().size() == 5 &&
+             data.whatsappNumber is string && data.whatsappNumber.size() <= 50 &&
+             data.doorDashUrl is string && data.doorDashUrl.size() <= 500 &&
+             data.uberEatsUrl is string && data.uberEatsUrl.size() <= 500 &&
+             data.openingHours is string && data.openingHours.size() <= 500 &&
+             data.updatedAt is number;
+    }
+
+    match /settings/{documentId} {
+      allow read: if true;
+      allow list: if true;
+      
+      allow create: if isAdmin() &&
+                    isValidId(documentId) &&
+                    isValidSettings(incoming());
+                    
+      allow update: if isAdmin() &&
+                    isValidId(documentId) &&
+                    isValidSettings(incoming()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['whatsappNumber', 'doorDashUrl', 'uberEatsUrl', 'openingHours', 'updatedAt']);
+    }
+    
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['imageUrl', 'createdAt']) &&
+             data.keys().size() == 2 &&
+             data.imageUrl is string && data.imageUrl.size() <= 500 &&
+             data.createdAt is number;
+    }
+
+    match /gallery/{galleryId} {
+      allow read: if true;
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                    isValidId(galleryId) &&
+                    isValidGalleryItem(incoming());
+                    
+      allow delete: if isAdmin() && isValidId(galleryId);
+    }
+  }
+}

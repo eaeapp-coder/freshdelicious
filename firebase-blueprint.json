@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Menu listing item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "number", "description": "Timestamp" },
+        "updatedAt": { "type": "number", "description": "Timestamp" }
+      },
+      "required": ["name", "description", "price", "imageUrl", "isActive", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application settings like WhatsApp number and opening hours",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": { "type": "string" },
+        "doorDashUrl": { "type": "string" },
+        "uberEatsUrl": { "type": "string" },
+        "openingHours": { "type": "string" },
+        "updatedAt": { "type": "number", "description": "Timestamp" }
+      },
+      "required": ["whatsappNumber", "doorDashUrl", "uberEatsUrl", "openingHours", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Image for the gallery",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "number", "description": "Timestamp" }
+      },
+      "required": ["imageUrl", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "The menu products available for ordering"
+    },
+    "/settings/{documentId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global settings for the web app, usually document ID is 'global'"
+    },
+    "/gallery/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Images shown in the gallery"
+    }
+  }
+}

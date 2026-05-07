@@ -1,0 +1,6 @@
+{
+  "name": "Fresh & Delicious Miami",
+  "description": "Premium mobile-first ordering website for Argentine street food business.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}
